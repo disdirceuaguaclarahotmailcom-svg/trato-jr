@@ -656,6 +656,7 @@ function exportar(){
 function loadScript(src){ return new Promise((ok,er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
 async function start(){
   if (FIREBASE_CONFIG){
+    COLS.forEach(c => { if (usaCopia(c)) loaded[c] = true; }); restoreSession(); render();
     try{
       const b = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
       await loadScript(b + 'firebase-app-compat.js');
@@ -677,8 +678,8 @@ async function start(){
         restoreSession(); softRender();
       }, e => console.warn(c, e)));
     }catch(e){
-      $('app').innerHTML = '<main><p>Não foi possível abrir o app. Abra uma vez com internet para instalar.</p></main>';
-      return;
+      if (COLS.some(c => loaded[c])){ COPIA = COPIA || 'antes'; render(); return; }
+      $('app').innerHTML = '<main><p>Não foi possível abrir o app. Abra uma vez com internet.</p></main>'; return;
     }
   } else loadLocal();
   restoreSession(); render();
