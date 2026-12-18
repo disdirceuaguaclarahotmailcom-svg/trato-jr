@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#27500A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Trato JR</title>
+<style>
+:root{--verde:#27500A;--claro:#EAF3DE;--claro2:#C0DD97;--amb:#FAEEDA;--amb2:#633806;--red:#A32D2D;--redbg:#FCEBEB;--txt:#1d1d1b;--sec:#666;--bd:#e3e3e3;--bg:#f4f5f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#fff}
+header{background:var(--verde);color:var(--claro);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--claro);color:#173404;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.hd-t{flex:1}.hd-t b{display:block;font-size:17px}.hd-t small{color:var(--claro2);font-size:12px}
+.hbtn{background:none;border:1px solid var(--claro2);border-radius:8px;color:var(--claro);font-size:13px;padding:6px 10px;cursor:pointer}
+main{padding:14px 16px 40px}
+.frase{background:var(--amb);color:var(--amb2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:10px;font-style:italic}
+.sync{font-size:12px;color:var(--sec);margin-bottom:12px}
+.alerta{border:1px solid #F09595;background:var(--redbg);color:var(--red);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.card{border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:8px}
+.card.click{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--claro);color:var(--verde);white-space:nowrap}
+.tag.rec{background:var(--amb);color:var(--amb2)}
+.big{font-size:18px;font-weight:700}
+.muted{font-size:12px;color:var(--sec)}
+.ok{color:#3B6D11;font-size:14px;font-weight:600}
+.nok{color:var(--red);font-size:14px;font-weight:600}
+h3{font-size:15px;margin:16px 0 8px}
+.btn{display:block;width:100%;height:46px;border-radius:10px;border:1px solid var(--bd);background:#fff;font-size:15px;cursor:pointer;margin-bottom:8px;color:var(--txt)}
+.btn.pri{background:var(--verde);color:var(--claro);border:none}
+.btn.danger{color:var(--red);border-color:#F09595}
+.btn.sm{height:34px;font-size:13px;display:inline-block;width:auto;padding:0 12px;margin:8px 6px 0 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid3 .btn{height:56px;font-size:12px;padding:0 4px}
+label{display:block;font-size:13px;color:var(--sec);margin:12px 0 4px}
+input,select,textarea{width:100%;height:44px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font-size:16px;background:#fff;color:var(--txt)}
+textarea{height:70px;padding:8px}
+.sug{background:var(--claro);color:var(--verde);border-radius:8px;padding:10px;margin-top:12px;font-size:14px}
+.stepper{display:flex;gap:8px;align-items:center}
+.stepper button{width:60px;height:60px;font-size:26px;border-radius:10px;border:1px solid var(--bd);background:#fff;flex:none}
+.stepper input{height:60px;text-align:center;font-size:26px;font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pgrid button{height:58px;border-radius:10px;border:1px solid var(--bd);background:#fff;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--txt)}
+.pgrid small{font-size:11px;color:var(--sec)}
+.pgrid button.on{background:var(--verde);color:var(--claro);border-color:var(--verde)}
+.pgrid button.on small{color:var(--claro2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.cal span{font-size:11px;text-align:center;color:var(--sec)}
+.cal button{height:42px;border-radius:8px;border:1px solid var(--bd);background:#fff;font-size:14px;color:var(--txt);padding:0}
+.cal button:disabled{opacity:.3;border-style:dashed}
+.cal button.ok{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.cal button.no{background:var(--redbg);color:var(--red);border-color:#F09595}
+.cal button.pend{border-color:#F09595}
+.cal button.sel{outline:3px solid var(--verde);outline-offset:1px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.calh button{width:44px;height:36px;border-radius:8px;border:1px solid var(--bd);background:#fff;font-size:18px}
+.toggle{display:flex;gap:6px}
+.toggle button{flex:1;height:48px;border-radius:8px;border:1px solid var(--bd);background:#fff;font-size:15px}
+.toggle button.on{background:var(--verde);color:var(--claro);border-color:var(--verde)}
+.toggle button.on.no{background:var(--red);border-color:var(--red);color:#fff}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.tot td{font-weight:700}
+.err{color:var(--red);font-size:13px;margin-top:8px}
+.line{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.line input,.line select{height:38px;font-size:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#173404;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== CONFIGURAÇÃO DO FIREBASE =====
+   Deixe null para usar só neste aparelho (modo local / teste).
+   Para sincronizar entre os celulares, cole aqui o objeto de configuração do seu projeto Firebase, ex.:
+   const FIREBASE_CONFIG = { apiKey:"...", authDomain:"...", projectId:"...", storageBucket:"...", messagingSenderId:"...", appId:"..." };
+*/
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAZfsYBaXkPUC2IqfZK3clgxiUoCRVfxBE",
+  authDomain: "trato-jr.firebaseapp.com",
+  projectId: "trato-jr",
+  storageBucket: "trato-jr.firebasestorage.app",
+  messagingSenderId: "166266145790",
+  appId: "1:166266145790:web:12ea44c89b3f40fa134eaf"
+};
+const FB_VER = '10.12.2';
+
+const COLS = ['usuarios','pastos','racoes','ciclos','lancs'];
+const S = {}, loaded = {}, pc = {};
+COLS.forEach(c => { S[c] = []; pc[c] = 0; });
+let fs = null, me = null, V = 'home', P = {}, F = {};
+function confirma(k,msg){ return confirm(msg); }
+const FORMS = ['lancar','iniciar','peso','encerrar','cadastros','mov'];
+const MOTIVOS = ['Choveu','Falta de ração','Equipamento quebrado','Outro'];
+const SACO = 30;
+const ESTOQUE = {ref:'dez/2026 (base estoque nov/2026)', pastos:{"1":{"bez":0,"gar":0,"boi":1},"2":{"bez":42,"gar":0,"boi":0},"3":{"bez":0,"gar":64,"boi":0},"4":{"bez":50,"gar":0,"boi":0},"5":{"bez":89,"gar":0,"boi":0},"7":{"bez":91,"gar":0,"boi":0},"8A":{"bez":47,"gar":0,"boi":0},"8B":{"bez":0,"gar":60,"boi":0},"9A":{"bez":0,"gar":52,"boi":0},"9B":{"bez":56,"gar":0,"boi":0},"10":{"bez":85,"gar":0,"boi":0},"11":{"bez":0,"gar":69,"boi":1},"12":{"bez":0,"gar":0,"boi":79},"13":{"bez":0,"gar":71,"boi":1},"14B":{"bez":0,"gar":0,"boi":80},"15":{"bez":0,"gar":71,"boi":0},"17":{"bez":67,"gar":0,"boi":0},"18":{"bez":32,"gar":0,"boi":0}}};
+const ENGORDA = ["11", "12", "15"];
+
+const FRASES = [
+  'Quem planta com constância colhe com fartura.',
+  'O olho do dono engorda o boi.',
+  'Disciplina é fazer o certo todo dia, mesmo quando ninguém vê.',
+  'Pequenos tratos diários fazem grandes resultados.',
+  'O trabalho bem feito fala por si.',
+  'A terra devolve o cuidado que recebe.',
+  'Cada dia tratado é um passo mais perto do abate.',
+  'Constância vence talento quando o talento não é constante.',
+  'Faça hoje o que o gado vai agradecer amanhã.',
+  'Quem cuida do detalhe cuida do resultado.',
+  'Chuva ou sol, o compromisso continua.',
+  'Bom dia começa com o cocho cheio.',
+  'Resultado é a soma de dias bem trabalhados.',
+  'Foco no simples: o certo, na hora certa.',
+  'Trabalho em equipe faz a fazenda andar.'
+];
+
+/* ===== utilitários ===== */
+const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const toUTC = s => { const [a,m,d] = s.split('-').map(Number); return Date.UTC(a, m-1, d); };
+const diff = (a,b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);
+const addD = (s,n) => new Date(toUTC(s) + n*864e5).toISOString().slice(0,10);
+const br = s => s ? s.split('-').reverse().join('/') : '';
+const nf = (v,d=1) => Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const $ = id => document.getElementById(id);
+const num = v => { const x = parseFloat(String(v).replace(',','.')); return isNaN(x) ? 0 : x; };
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+
+/* ===== dados ===== */
+/* cópia própria dos dados no aparelho: usada se o Firebase abrir vazio sem internet */
+let COPIA = null;
+function guardaCopia(c){ try{ localStorage.setItem('trato_copia_'+c, JSON.stringify(S[c])); localStorage.setItem('trato_copia_em', new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})); }catch(e){} }
+function usaCopia(c){ try{ const v = JSON.parse(localStorage.getItem('trato_copia_'+c) || 'null'); if (Array.isArray(v) && v.length){ S[c] = v; COPIA = localStorage.getItem('trato_copia_em'); return true; } }catch(e){} return false; }
+function aoChegar(c, snap){
+  const docs = snap.docs.map(d => d.data()), cache = snap.metadata && snap.metadata.fromCache;
+  if (!cache){ S[c] = docs; COPIA = null; guardaCopia(c); }
+  else if (docs.length) S[c] = docs;
+  else if (!usaCopia(c)) S[c] = docs;
+  loaded[c] = true;
+}
+function saveLocal(c){ try{ localStorage.setItem('trato_'+c, JSON.stringify(S[c])); }catch(e){} }
+function put(c,o){
+  const i = S[c].findIndex(x => x.id === o.id);
+  if (i >= 0) S[c][i] = o; else S[c].push(o);
+  if (fs) fs.collection('trato_'+c).doc(o.id).set(o); else saveLocal(c);
+}
+function del(c,id){
+  S[c] = S[c].filter(x => x.id !== id);
+  if (fs) fs.collection('trato_'+c).doc(id).delete(); else saveLocal(c);
+}
+const DEF = {
+  usuarios: [
+    {id:'dirceu',nome:'Dirceu',admin:true,pin:'1234'},
+    {id:'marcos',nome:'Marcos',admin:false,pin:'1234'},
+    {id:'lucas',nome:'Lucas',admin:false,pin:'1234'},
+    {id:'henrique',nome:'Henrique',admin:false,pin:'1234'},
+    {id:'canhoto',nome:'Canhoto',admin:false,pin:'1234'}
+  ],
+  pastos: [
+    {id:'p1',nome:'1',tipo:'recria',ativo:true},
+    {id:'p2',nome:'2',tipo:'recria',ativo:true},
+    {id:'p3',nome:'3',tipo:'recria',ativo:true},
+    {id:'p4',nome:'4',tipo:'recria',ativo:true},
+    {id:'p5',nome:'5',tipo:'recria',ativo:true},
+    {id:'p6A',nome:'6A',tipo:'recria',ativo:true},
+    {id:'p6B',nome:'6B',tipo:'recria',ativo:true},
+    {id:'p7',nome:'7',tipo:'recria',ativo:true},
+    {id:'p8A',nome:'8A',tipo:'recria',ativo:true},
+    {id:'p8B',nome:'8B',tipo:'recria',ativo:true},
+    {id:'p9A',nome:'9A',tipo:'recria',ativo:true},
+    {id:'p9B',nome:'9B',tipo:'recria',ativo:true},
+    {id:'p10',nome:'10',tipo:'recria',ativo:true},
+    {id:'p11',nome:'11',tipo:'engorda',ativo:true},
+    {id:'p12',nome:'12',tipo:'engorda',ativo:true},
+    {id:'p13',nome:'13',tipo:'recria',ativo:true},
+    {id:'p14A',nome:'14A',tipo:'recria',ativo:true},
+    {id:'p14B',nome:'14B',tipo:'recria',ativo:true},
+    {id:'p15',nome:'15',tipo:'engorda',ativo:true},
+    {id:'p16',nome:'16',tipo:'recria',ativo:true},
+    {id:'p17',nome:'17',tipo:'recria',ativo:true},
+    {id:'p18',nome:'18',tipo:'recria',ativo:true},
+    {id:'p19',nome:'19',tipo:'recria',ativo:true}
+  ],
+  racoes: [
+    {id:'maxr2',nome:'Força Pasto Max R2',sigla:'MAX R2',tipo:'engorda',preco:0},
+    {id:'pr30zp',nome:'PR 30 ZP',sigla:'PR 30 ZP',tipo:'recria',preco:0}
+  ]
+};
+function seedCol(c){
+  if (!DEF[c] || !loaded[c]) return;
+  if (c === 'pastos') {
+    DEF.pastos.forEach(o => { if (!S.pastos.some(p => p.id === o.id)) put('pastos', {...o, tv:2}); });
+    S.pastos.filter(p => p.tv !== 2 && DEF.pastos.some(o => o.id === p.id)).forEach(p => put('pastos', {...p, tipo: ENGORDA.includes(p.nome) ? 'engorda' : 'recria', tv:2}));
+    return;
+  }
+  if (!S[c].length) DEF[c].forEach(o => put(c, {...o}));
+}
+function loadLocal(){
+  COLS.forEach(c => { try{ S[c] = JSON.parse(localStorage.getItem('trato_'+c) || '[]'); }catch(e){ S[c] = []; } loaded[c] = true; seedCol(c); });
+}
+
+const pasto = id => (S.pastos.find(p => p.id === id) || {}).nome || '?';
+const racao = id => S.racoes.find(r => r.id === id);
+const nPasto = (a,b) => pasto(a).localeCompare(pasto(b), 'pt-BR', {numeric:true});
+const tipoP = id => (S.pastos.find(p => p.id === id) || {}).tipo || 'recria';
+const loteNome = c => c.nome || ('P' + pasto(c.pastoId) + ' · ' + br(c.inicio));
+const lotesAtivos = () => S.ciclos.filter(c => c.status === 'ativo');
+const ordM = (a,b) => a.data < b.data ? -1 : a.data > b.data ? 1 : ((a.em||'') < (b.em||'') ? -1 : 1);
+const movsAte = (c,d) => (c.movs||[]).filter(m => m.data <= d).sort(ordM);
+/* lote = grupo de animais (por quantidade). Movimentos: venda, morte, transf (muda o lote inteiro de pasto) */
+function cabEm(c,d){ if (d < c.inicio) return 0; let n = c.cab; movsAte(c,d).forEach(m => { if (m.tipo !== 'transf') n -= m.cab; }); return Math.max(0,n); }
+function pastoEm(c,d){ let p = c.pastoId; movsAte(c,d).forEach(m => { if (m.tipo === 'transf') p = m.destino; }); return p; }
+function lotesNoPasto(pid,d){ return S.ciclos.filter(c => c.inicio <= d && (!c.fim || d <= c.fim) && pastoEm(c,d) === pid && cabEm(c,d) > 0); }
+function pastosEm(d){ const s = new Set(); S.ciclos.forEach(c => { if (c.inicio <= d && (!c.fim || d <= c.fim) && cabEm(c,d) > 0) s.add(pastoEm(c,d)); }); return [...s].sort(nPasto); }
+let LM = {};
+function buildLM(){ LM = {}; S.lancs.forEach(l => LM[l.pastoId+'|'+l.data] = l); }
+const lanc = (pid,d) => LM[pid+'|'+d];
+
+/* peso estimado: recalcula a cada 15 dias a partir da última pesagem (ou do início) */
+function pesoEst(c, data){
+  const ps = (c.pesagens||[]).filter(p => p.data <= data).sort((a,b) => a.data < b.data ? -1 : 1);
+  const base = ps.length ? ps[ps.length-1] : {data:c.inicio, peso:c.pesoInicial};
+  const dias = Math.max(0, diff(base.data, data));
+  const per = Math.floor(dias / 15);
+  return {peso: base.peso + c.gmd * per * 15, prox: 15 - (dias % 15)};
+}
+function sugLote(c, data){ const e = pesoEst(c, data), cab = cabEm(c, data); return {peso:e.peso, prox:e.prox, cab, kg: cab * e.peso * c.pct / 100}; }
+function sugPasto(pid, data){
+  const ls = lotesNoPasto(pid, data).map(c => ({c, ...sugLote(c, data)}));
+  const kg = ls.reduce((s,x) => s + x.kg, 0), cab = ls.reduce((s,x) => s + x.cab, 0);
+  return {ls, kg, cab, sacos: Math.round(kg / SACO * 2) / 2, prox: ls.length ? Math.min(...ls.map(x => x.prox)) : 15};
+}
+/* preço: o gravado no lançamento; se estava zerado, usa o preço atual da ração */
+function precoL(l){ if (l.preco > 0) return l.preco; const c = lotesNoPasto(l.pastoId, l.data)[0], r = c && racao(c.racaoId); return r ? num(r.preco) : 0; }
+const custoL = l => (l.kg || 0) * precoL(l);
+/* divide o trato do pasto entre os lotes presentes, por cabeça */
+function rateio(l){
+  const ls = lotesNoPasto(l.pastoId, l.data), tot = ls.reduce((s,c) => s + cabEm(c, l.data), 0);
+  return ls.map(c => { const cab = cabEm(c, l.data), f = tot ? cab / tot : 0; return {c, cab, kg: l.kg * f, custo: custoL(l) * f, sacos: l.sacos * f}; });
+}
+function totLote(c){
+  const t = {kg:0, custo:0, sacos:0, dias:0, cabDias:0};
+  S.lancs.forEach(l => { if (!l.tratou) return; rateio(l).forEach(r => { if (r.c.id === c.id){ t.kg += r.kg; t.custo += r.custo; t.sacos += r.sacos; t.dias++; t.cabDias += r.cab; } }); });
+  return t;
+}
+function pendencias(){
+  const out = [], ont = addD(hoje(), -1), lim = addD(hoje(), -60);
+  let ini = lotesAtivos().reduce((m,c) => c.inicio < m ? c.inicio : m, hoje());
+  for (let d = ini < lim ? lim : ini; d <= ont; d = addD(d,1))
+    pastosEm(d).forEach(pid => { if (tipoP(pid) === 'engorda' && !lanc(pid, d) && lotesNoPasto(pid,d).some(c => c.status === 'ativo')) out.push({pid, data:d}); });
+  return out;
+}
+
+/* ===== navegação / layout ===== */
+function go(v, p){ V = v; P = p || {}; F = {}; render(); window.scrollTo(0,0); }
+function frase(){ const d = new Date(); const doy = Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5); return FRASES[doy % FRASES.length]; }
+function syncText(){
+  if (COPIA) return 'Sem internet · mostrando os dados de ' + COPIA;
+  if (!fs) return 'Modo local · dados só neste aparelho';
+  const pend = COLS.reduce((s,c) => s + pc[c], 0);
+  return (navigator.onLine ? 'Online' : 'Sem internet') + (pend ? ' · ' + pend + ' lançamento(s) aguardando envio' : ' · tudo sincronizado');
+}
+function shell(title, body, back){
+  const sub = me ? 'Retiro Papaiz · ' + esc(me.nome) + (me.admin ? ' (admin)' : '') : 'Retiro Papaiz';
+  const btn = !me ? '' : back ? `<button class="hbtn" onclick="go('home')">Voltar</button>` : `<button class="hbtn" onclick="sair()">Sair</button>`;
+  $('app').innerHTML = `<header><div class="logo"><img src="data:image/png;base64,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" alt="JR" style="width:30px;height:30px"></div><div class="hd-t"><b>${title}</b><small>${sub}</small></div>${btn}</header><main>${body}</main>`;
+}
+function render(){
+  buildLM();
+  if (!me) return vLogin();
+  if (!me.admin && !['home','lancar'].includes(V)) V = 'home';
+  ({home:vHome, lancar:vLancar, iniciar:vIniciar, peso:vPeso, encerrar:vEncerrar, mov:vMov, cadastros:vCad, resumo:vResumo}[V] || vHome)();
+}
+function softRender(){
+  if (!me){ if (!$('lgUser') || !$('lgUser').options.length) render(); return; }
+  if (FORMS.includes(V)){ const s = $('sync'); if (s) s.textContent = syncText(); return; }
+  render();
+}
+
+/* ===== login ===== */
+function restoreSession(){
+  if (me) { me = S.usuarios.find(u => u.id === me.id) || me; return; }
+  const id = localStorage.getItem('trato_user');
+  if (id) me = S.usuarios.find(u => u.id === id) || null;
+}
+function vLogin(){
+  const us = S.usuarios.slice().sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR'));
+  shell('Trato JR', `<div class="frase">"${esc(frase())}"</div>
+    <label>Usuário</label><select id="lgUser">${us.map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('')}</select>
+    <label>Senha (PIN)</label><input id="lgPin" type="password" inputmode="numeric" maxlength="8" onkeydown="if(event.key==='Enter')entrar()">
+    <div id="lgErr" class="err"></div>
+    <button class="btn pri" style="margin-top:16px" onclick="entrar()">Entrar</button>
+    <div class="muted" style="margin-top:8px">${esc(syncText())}</div>`);
+}
+function entrar(){
+  const u = S.usuarios.find(x => x.id === $('lgUser').value);
+  if (!u || String(u.pin) !== $('lgPin').value.trim()){ $('lgErr').textContent = 'Usuário ou PIN incorreto.'; return; }
+  me = u; localStorage.setItem('trato_user', u.id); go('home');
+}
+function sair(){ me = null; localStorage.removeItem('trato_user'); render(); }
+
+/* ===== home ===== */
+function vHome(){
+  const adm = me.admin, h0 = hoje(), pids = pastosEm(h0), pends = pendencias();
+  let h = `<div class="frase">"${esc(frase())}"</div><div class="sync" id="sync">${esc(syncText())}</div>`;
+  if (pends.length){
+    const gp = {}; pends.forEach(p => (gp[p.pid] = gp[p.pid] || []).push(p.data));
+    h += `<details class="card" style="border-color:#F09595"><summary class="nok" style="cursor:pointer">Dias pendentes (${pends.length}) · toque para ver</summary>`;
+    Object.keys(gp).sort(nPasto).forEach(pid => {
+      h += `<div style="border-top:1px solid var(--bd);margin-top:8px;padding-top:6px"><b>Pasto ${esc(pasto(pid))}</b> · ${gp[pid].length} dia(s)`;
+      gp[pid].sort().forEach(d => h += me.admin ? `<div class="alerta" style="margin:6px 0 0" onclick="go('lancar',{pasto:'${pid}',data:'${d}'})"><span>${br(d)}</span><b>Justificar</b></div>` : `<div class="alerta" style="margin:6px 0 0;cursor:default"><span>${br(d)}</span></div>`);
+      h += `</div>`;
+    });
+    h += `</details>`;
+  }
+  h += `<h3>Trato de hoje · ${br(h0).slice(0,5)}</h3>`;
+  if (!pids.length) h += `<div class="muted">Nenhum trato iniciado.${adm ? ' Toque em "Iniciar trato".' : ''}</div>`;
+  pids.forEach(pid => {
+    const l = lanc(pid, h0), s = sugPasto(pid, h0), eng = tipoP(pid) === 'engorda', r = racao(s.ls[0].c.racaoId);
+    let st;
+    if (l) st = l.tratou ? `<span class="ok">✓ Tratado · ${nf(l.sacos)} sacos</span>` : `<span class="nok">✗ Não tratou · ${esc(l.motivo)}</span>`;
+    else st = `<span class="big">${nf(s.sacos)} sacos</span>`;
+    h += `<div class="card click" onclick="go('lancar',{pasto:'${pid}'})">
+      <div class="row"><b>Pasto ${esc(pasto(pid))}</b><span class="tag ${eng?'':'rec'}">${eng ? 'Engorda' : 'Recria'} · ${s.cab} cab</span></div>
+      <div class="row" style="margin-top:6px"><span class="muted">${esc(r ? r.sigla : '')}${l ? '' : ' · ' + nf(s.kg,0) + ' kg'}</span>${st}</div>
+      <div class="muted" style="margin-top:4px">${eng ? 'Recálculo em ' + s.prox + ' dia(s)' : 'Conforme necessidade · quantidade sugerida'}</div>
+      ${adm ? s.ls.map(x => `<div onclick="event.stopPropagation()" style="border-top:1px solid var(--bd);margin-top:8px;padding-top:6px">
+        <div class="muted"><b>Lote ${esc(loteNome(x.c))}</b> · ${x.cab} ${esc(x.c.categoria)} · ${nf(x.peso,0)} kg est. · GMD esp. ${nf(x.c.gmd,3)}</div>
+        <button class="btn sm" onclick="go('mov',{ciclo:'${x.c.id}'})">Movimentar</button><button class="btn sm" onclick="go('peso',{ciclo:'${x.c.id}'})">Atualizar peso</button><button class="btn sm" onclick="go('encerrar',{ciclo:'${x.c.id}'})">Encerrar</button></div>`).join('') : ''}
+    </div>`;
+  });
+  h += `<button class="btn pri" style="margin-top:12px" onclick="go('lancar')">+ Lançar trato</button>`;
+  if (adm) h += `<div class="grid3"><button class="btn" onclick="go('iniciar')">Iniciar trato</button><button class="btn" onclick="go('resumo')">Resumo</button><button class="btn" onclick="go('cadastros')">Cadastros</button></div>`;
+  shell('Trato JR', h);
+}
+
+/* ===== lançar trato (por pasto) ===== */
+function vLancar(){
+  if (!F.init){ F = {init:1, pasto:P.pasto || null, data:(me.admin && P.data) || hoje()}; if (F.pasto) loadF(); }
+  const pids = pastosEm(F.data);
+  if (F.pasto && !pids.includes(F.pasto)) F.pasto = null;
+  const grade = `<label>Pasto</label>${pids.length ? `<div class="pgrid">${pids.map(pid => `<button class="${pid===F.pasto?'on':''}" onclick="F.pasto='${pid}';F.mes=F.data.slice(0,7);loadF();vLancar()"><b>${esc(pasto(pid))}</b><small>${tipoP(pid)==='engorda'?'Engorda':'Recria'}</small></button>`).join('')}</div>` : `<div class="muted">Nenhum pasto com trato nesta data.</div>`}`;
+  const dataH = `<div class="sug" style="margin:0 0 4px;text-align:center">Lançamento de <b>${br(F.data)}</b>${F.data !== hoje() ? ' (dia anterior)' : ''}</div>`;
+  if (!F.pasto) return shell('Lançar trato', `<div class="sync" id="sync">${esc(syncText())}</div>` + dataH + grade, true);
+  if (!F.mes) F.mes = F.data.slice(0,7);
+  const s = sugPasto(F.pasto, F.data);
+  let h = `<div class="sync" id="sync">${esc(syncText())}</div>
+    <div class="sug" style="margin:0 0 4px">${s.ls.map(x => `${s.ls.length > 1 ? esc(loteNome(x.c)) + ' (' + x.cab + ' cab): ' : ''}Peso inicial: <b>${nf(x.c.pesoInicial,0)} kg</b> · Peso estimado: <b>${nf(x.peso,0)} kg</b>`).join('<br>')}</div>
+    ${grade}${calendario()}
+    <div class="sug" style="margin-top:12px;text-align:center">Lançando: <b>${br(F.data)}</b></div>
+    <label>Tratou?</label><div class="toggle"><button class="${F.tratou?'on':''}" onclick="F.tratou=true;vLancar()">Sim</button><button class="${!F.tratou?'on no':''}" onclick="F.tratou=false;vLancar()">Não tratou</button></div>`;
+  if (F.tratou){
+    if (F.sacos === null) F.sacos = s.sacos;
+    h += `<label>Sacos dados (30 kg)</label><div class="stepper"><button onclick="stepS(-0.5)">−</button><input id="lSacos" inputmode="decimal" value="${nf(F.sacos)}" oninput="F.sacos=num(this.value)"><button onclick="stepS(0.5)">+</button></div>
+      <div class="muted" style="margin-top:6px" id="lKg">= ${nf(F.sacos*SACO,0)} kg</div>`;
+  } else {
+    h += `<label>Motivo</label><select onchange="F.motivo=this.value;vLancar()">${MOTIVOS.map(m => `<option ${m===F.motivo?'selected':''}>${m}</option>`).join('')}</select>
+      <label>Observação${F.motivo==='Outro'?' (obrigatória)':''}</label><textarea id="lObs" oninput="F.obs=this.value">${esc(F.obs)}</textarea>`;
+  }
+  if (F.edit) h += `<div class="muted" style="margin-top:10px">Já existe lançamento neste dia (por ${esc(F.edit.usuario)}). Salvar vai substituir.</div>`;
+  h += `<div id="lErr" class="err"></div><button class="btn pri" style="margin-top:16px" onclick="salvarLanc()">Salvar</button>`;
+  shell('Lançar trato', h, true);
+}
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function calendario(){
+  const [y,m] = F.mes.split('-').map(Number), ini = F.mes + '-01', dow = new Date(y, m-1, 1).getDay(), nd = new Date(y, m, 0).getDate(), h0 = hoje();
+  let h = `<div class="calh"><button onclick="mudaMes(-1)" aria-label="Mês anterior">‹</button><b>${MESES[m-1]} ${y}</b><button onclick="mudaMes(1)" aria-label="Próximo mês">›</button></div><div class="cal">`;
+  ['D','S','T','Q','Q','S','S'].forEach(x => h += `<span>${x}</span>`);
+  for (let i = 0; i < dow; i++) h += `<span></span>`;
+  for (let i = 1; i <= nd; i++){
+    const d = addD(ini, i-1), l = lanc(F.pasto, d), ativo = d <= h0 && lotesNoPasto(F.pasto, d).length > 0;
+    const cl = (l ? (l.tratou ? 'ok' : 'no') : ativo ? 'pend' : '') + (d === F.data ? ' sel' : '');
+    h += `<button class="${cl}" ${ativo || l ? '' : 'disabled'} tabindex="-1" style="pointer-events:none">${i}</button>`;
+  }
+  return h + `</div><div class="muted" style="margin-top:6px">Verde = lançado · Vermelho = não tratou · Borda vermelha = falta lançar</div>`;
+}
+function mudaMes(n){ const [y,m] = F.mes.split('-').map(Number), t = new Date(y, m-1+n, 1); F.mes = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0'); vLancar(); }
+function loadF(){
+  const l = lanc(F.pasto, F.data);
+  F.edit = l || null;
+  F.tratou = l ? l.tratou : true;
+  F.sacos = l && l.tratou ? l.sacos : null;
+  F.motivo = l && !l.tratou ? l.motivo : MOTIVOS[0];
+  F.obs = l ? (l.obs || '') : '';
+}
+function stepS(d){ F.sacos = Math.max(0, Math.round((num(F.sacos) + d) * 2) / 2); $('lSacos').value = nf(F.sacos); $('lKg').textContent = '= ' + nf(F.sacos*SACO,0) + ' kg'; }
+function salvarLanc(){
+  const err = $('lErr');
+  if (!F.data || F.data > hoje()) return err.textContent = 'Data inválida.';
+  const s = sugPasto(F.pasto, F.data);
+  if (!s.ls.length) return err.textContent = 'Nenhum lote neste pasto nesta data.';
+  if (F.tratou && !(num(F.sacos) > 0)) return err.textContent = 'Informe os sacos dados.';
+  if (!F.tratou && F.motivo === 'Outro' && !String(F.obs).trim()) return err.textContent = 'Escreva a observação.';
+  const r = racao(s.ls[0].c.racaoId), preco = r ? num(r.preco) : 0, sacos = F.tratou ? num(F.sacos) : 0, kg = sacos * SACO;
+  if (F.tratou && s.sacos > 0 && Math.abs(sacos - s.sacos) / s.sacos > 0.3 && !confirma('dif' + F.pasto + sacos, nf(sacos) + ' sacos está bem diferente do sugerido (' + nf(s.sacos) + '). Está certo?')) return err.textContent = 'Confira a quantidade: o sugerido é ' + nf(s.sacos) + ' sacos.';
+  const o = {id: F.edit ? F.edit.id : F.pasto + '_' + F.data, pastoId:F.pasto, data:F.data, tratou:!!F.tratou, sacos, kg, cab:s.cab,
+    sugerido:s.sacos, preco, custo: kg * preco, motivo: F.tratou ? '' : F.motivo, obs: String(F.obs||'').trim(),
+    usuario: me.nome, em: new Date().toISOString()};
+  const fim = () => { put('lancs', o); toast(o.lat ? 'Lançamento salvo · com localização' : 'Lançamento salvo · sem localização'); buildLM(); loadF(); vLancar(); };
+  const b = document.querySelector('button.btn.pri'); if (b){ b.disabled = true; b.textContent = 'Pegando localização…'; }
+  pegaLocal(p => { if (p){ o.lat = p.lat; o.lng = p.lng; o.prec = p.prec; } fim(); });
+}
+/* localização pelo GPS do celular (funciona sem internet) */
+function pegaLocal(cb){
+  let feito = false; const ok = v => { if (!feito){ feito = true; cb(v); } };
+  try {
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(p => ok({lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), prec:Math.round(p.coords.accuracy)}), () => ok(null), {enableHighAccuracy:true, timeout:12000, maximumAge:120000});
+    setTimeout(() => ok(null), 14000);
+  } catch(e){ ok(null); }
+}
+const mapa = l => l.lat ? `<a href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">📍 mapa</a>` : '<span class="muted">sem local</span>';
+
+/* ===== iniciar trato = criar lote (admin) ===== */
+const pastosLista = () => S.pastos.filter(p => p.ativo !== false).sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR',{numeric:true}));
+function vIniciar(){
+  if (!F.init){ F = {init:1, data:hoje(), cab:'', cat:'Boi', peso:'', gmd:''}; escTipo('engorda'); }
+  const lista = pastosLista().filter(p => p.tipo === F.tipo), rs = S.racoes;
+  let h = `<label>Tipo de trato</label><div class="toggle"><button class="${F.tipo==='engorda'?'on':''}" onclick="escTipo('engorda');vIniciar()">Engorda</button><button class="${F.tipo==='recria'?'on':''}" onclick="escTipo('recria');vIniciar()">Recria</button></div>`;
+  if (!lista.length) return shell('Iniciar trato', h + `<div class="muted" style="margin-top:12px">Nenhum pasto de ${F.tipo}. Confira os tipos em Cadastros.</div>`, true);
+  const ja = F.pasto ? lotesNoPasto(F.pasto, hoje()) : [];
+  h += `<label>Pasto</label><select onchange="F.pasto=this.value;preEst();vIniciar()">${lista.map(p => `<option value="${p.id}" ${p.id===F.pasto?'selected':''}>Pasto ${esc(p.nome)}</option>`).join('')}</select>
+    ${ja.length ? `<div class="muted" style="margin-top:6px">Já tem ${ja.length} lote(s) neste pasto. O novo lote vai dividir o trato com ele(s).</div>` : ''}
+    <label>Início do trato</label><input type="date" value="${F.data}" onchange="F.data=this.value">
+    <label>Qtde de animais</label><input inputmode="numeric" value="${esc(F.cab)}" oninput="F.cab=this.value;prevI()">
+    <label>Categoria</label><div class="toggle">${['Boi','Garrote','Bezerro desmamado'].map(k => `<button class="${F.cat===k?'on':''}" onclick="F.cat='${k}';vIniciar()">${k}</button>`).join('')}</div>
+    ${estTxt(F.pasto)}
+    <label>Peso médio inicial (kg)</label><input inputmode="decimal" value="${esc(F.peso)}" oninput="F.peso=this.value;prevI()">
+    <label>GMD esperado (kg/dia)</label><input inputmode="decimal" value="${esc(F.gmd)}" oninput="F.gmd=this.value">
+    <label>Ração</label><select onchange="F.racao=this.value">${rs.map(r => `<option value="${r.id}" ${r.id===F.racao?'selected':''}>${esc(r.sigla)}</option>`).join('')}</select>
+    <label>Consumo (% do peso vivo)</label><input inputmode="decimal" value="${esc(F.pct)}" oninput="F.pct=this.value;prevI()">
+    <div class="sug" id="iPrev"></div>
+    <div id="iErr" class="err"></div><button class="btn pri" style="margin-top:16px" onclick="salvarIni()">Iniciar trato</button>`;
+  shell('Iniciar trato', h, true); prevI();
+}
+function escTipo(t){ setTipo(t); const p = pastosLista().find(x => x.tipo === t); F.pasto = p ? p.id : ''; F.cab = ''; if (p) preEst(); }
+function estP(pid){ const p = S.pastos.find(x => x.id === pid); return p ? ESTOQUE.pastos[p.nome] : null; }
+function preEst(){
+  const e = estP(F.pasto); if (!e) return;
+  F.cab = String(e.boi + e.gar + e.bez);
+  F.cat = F.tipo === 'engorda' ? 'Boi' : (e.gar >= e.bez && e.gar >= e.boi ? 'Garrote' : e.bez >= e.boi ? 'Bezerro desmamado' : 'Boi');
+}
+function estTxt(pid){
+  const e = estP(pid); if (!e) return `<div class="muted" style="margin-top:6px">Sem bois, garrotes ou bezerros desmamados neste pasto no estoque.</div>`;
+  const t = [e.boi ? e.boi + ' boi(s)' : '', e.gar ? e.gar + ' garrote(s)' : '', e.bez ? e.bez + ' bezerro(s) desmamado(s)' : ''].filter(Boolean).join(', ');
+  return `<div class="muted" style="margin-top:6px">Estoque ${ESTOQUE.ref}: ${t}</div>`;
+}
+function setTipo(t){
+  F.tipo = t; F.pct = t === 'engorda' ? '0,5' : '0,1';
+  const r = S.racoes.find(x => x.tipo === t) || S.racoes[0]; F.racao = r ? r.id : '';
+}
+function prevI(){
+  const kg = num(F.cab) * num(F.peso) * num(F.pct) / 100, e = $('iPrev');
+  if (e) e.innerHTML = kg > 0 ? `Trato inicial: <b>${nf(Math.round(kg/SACO*2)/2)} sacos/dia</b> (${nf(kg,0)} kg)` : 'Preencha qtde, peso e consumo para ver o trato inicial.';
+}
+function salvarIni(){
+  const err = $('iErr');
+  if (!(num(F.cab) > 0)) return err.textContent = 'Informe a qtde de animais.';
+  if (!(num(F.peso) > 0)) return err.textContent = 'Informe o peso médio.';
+  if (!(num(F.gmd) > 0)) return err.textContent = 'Informe o GMD esperado.';
+  if (!(num(F.pct) > 0)) return err.textContent = 'Informe o consumo.';
+  if (!F.data) return err.textContent = 'Informe a data de início.';
+  put('ciclos', {id:uid(), nome:'P' + pasto(F.pasto) + ' · ' + br(F.data), pastoId:F.pasto, tipo:F.tipo, inicio:F.data, cab:Math.round(num(F.cab)), categoria:F.cat,
+    pesoInicial:num(F.peso), gmd:num(F.gmd), pct:num(F.pct), racaoId:F.racao, status:'ativo', pesagens:[], movs:[], criadoPor:me.nome});
+  toast('Trato iniciado'); go('home');
+}
+
+/* ===== movimentar lote (admin) ===== */
+function vMov(){
+  const c = S.ciclos.find(x => x.id === P.ciclo); if (!c) return go('home');
+  if (!F.init) F = {init:1, tipo:'venda', data:hoje(), cab:'', peso:'', destino:''};
+  const n = cabEm(c, F.data), pa = pastoEm(c, F.data);
+  const dests = pastosLista().filter(p => p.id !== pa);
+  if (F.tipo === 'transf' && !F.destino && dests.length) F.destino = dests[0].id;
+  const nomeT = {venda:'Venda', morte:'Morte', transf:'Mudança de pasto'};
+  let h = `<div class="card"><b>Lote ${esc(loteNome(c))}</b><div class="muted">Pasto atual ${esc(pasto(pastoEm(c,hoje())))} · ${cabEm(c,hoje())} cab hoje · ${nf(pesoEst(c,hoje()).peso,0)} kg est.</div></div>
+    <label>Tipo</label><div class="toggle">${Object.keys(nomeT).map(k => `<button class="${F.tipo===k?'on':''}" onclick="F.tipo='${k}';vMov()">${k==='transf'?'Mudar pasto':nomeT[k]}</button>`).join('')}</div>
+    <label>Data</label><input type="date" value="${F.data}" max="${hoje()}" onchange="F.data=this.value;vMov()">
+    <div class="muted" style="margin-top:6px">Nesta data: ${n} cab no pasto ${esc(pasto(pa))}</div>`;
+  if (F.tipo === 'transf'){
+    h += `<label>Para o pasto (vai o lote inteiro: ${n} cab)</label><select onchange="F.destino=this.value">${dests.map(p => `<option value="${p.id}" ${p.id===F.destino?'selected':''}>Pasto ${esc(p.nome)} · ${p.tipo==='engorda'?'Engorda':'Recria'}</option>`).join('')}</select>`;
+  } else {
+    h += `<label>Quantidade</label><input inputmode="numeric" value="${esc(F.cab)}" oninput="F.cab=this.value">`;
+    if (F.tipo === 'venda') h += `<label>Peso médio de quem saiu (kg, opcional)</label><input inputmode="decimal" value="${esc(F.peso)}" oninput="F.peso=this.value">
+      <div class="muted" style="margin-top:6px">Com o peso, o app recalcula o peso médio de quem ficou.</div>`;
+  }
+  h += `<div id="mErr" class="err"></div><button class="btn pri" style="margin-top:16px" onclick="salvarMov()">Salvar movimento</button>`;
+  const ms = (c.movs||[]).slice().sort(ordM).reverse();
+  if (ms.length){
+    h += `<h3>Movimentos do lote</h3>`;
+    ms.forEach(m => h += `<div class="line"><span style="flex:1">${br(m.data)} · ${nomeT[m.tipo]} · ${m.tipo==='transf' ? 'para pasto ' + esc(pasto(m.destino)) : m.cab + ' cab' + (m.peso ? ' · ' + nf(m.peso,0) + ' kg' : '')}</span><button class="btn sm danger" style="margin:0" onclick="delMov('${m.id}')">Excluir</button></div>`);
+  }
+  shell('Movimentar lote', h, true);
+}
+function salvarMov(){
+  const c = S.ciclos.find(x => x.id === P.ciclo), err = $('mErr');
+  if (!F.data || F.data < c.inicio || F.data > hoje()) return err.textContent = 'Data inválida.';
+  const n = cabEm(c, F.data), em = new Date().toISOString();
+  let movs = [...(c.movs||[])], pes = [...(c.pesagens||[])], upd = {};
+  if (F.tipo === 'transf'){
+    if (!F.destino) return err.textContent = 'Escolha o pasto de destino.';
+    if (!n) return err.textContent = 'Lote sem animais nesta data.';
+    movs.push({id:uid(), tipo:'transf', data:F.data, destino:F.destino, cab:n, origem:pastoEm(c, F.data), em});
+  } else {
+    const k = Math.round(num(F.cab));
+    if (!(k > 0)) return err.textContent = 'Informe a quantidade.';
+    if (k > n) return err.textContent = 'Só há ' + n + ' cab no lote nesta data.';
+    const pk = num(F.peso);
+    movs.push({id:uid(), tipo:F.tipo, data:F.data, cab:k, peso: pk || 0, em});
+    if (F.tipo === 'venda' && pk > 0 && n - k > 0){
+      const pe = pesoEst(c, F.data).peso, novo = (n * pe - k * pk) / (n - k);
+      if (novo > 0) pes.push({data:F.data, peso:Math.round(novo), auto:true});
+    }
+    if (n - k === 0) upd = {status:'encerrado', fim:F.data, fimAuto:true};
+  }
+  put('ciclos', {...c, movs, pesagens:pes, ...upd});
+  toast(upd.status ? 'Movimento salvo · lote zerado e encerrado' : 'Movimento salvo'); go('home');
+}
+function delMov(id){
+  const c = S.ciclos.find(x => x.id === P.ciclo), m = (c.movs||[]).find(x => x.id === id);
+  if (!confirma('mov'+id, 'Excluir este movimento?')) return;
+  const o = {...c, movs:(c.movs||[]).filter(x => x.id !== id), pesagens:(c.pesagens||[]).filter(p => !(p.auto && p.data === m.data))};
+  if (c.fimAuto){ o.status = 'ativo'; delete o.fim; delete o.fimAuto; }
+  put('ciclos', o); toast('Movimento excluído'); F = {}; vMov();
+}
+
+/* ===== atualizar peso (admin) ===== */
+function vPeso(){
+  const c = S.ciclos.find(x => x.id === P.ciclo); if (!c) return go('home');
+  if (!F.init) F = {init:1, data:hoje(), peso:''};
+  const s = sugLote(c, hoje());
+  shell('Atualizar peso', `<div class="card"><b>Lote ${esc(loteNome(c))}</b><div class="muted">${s.cab} cab · peso estimado hoje ${nf(s.peso,0)} kg</div></div>
+    <label>Data da pesagem</label><input type="date" value="${F.data}" max="${hoje()}" onchange="F.data=this.value">
+    <label>Peso médio (kg)</label><input inputmode="decimal" value="${esc(F.peso)}" oninput="F.peso=this.value">
+    <div class="muted" style="margin-top:6px">O trato passa a ser calculado a partir deste peso (recálculo a cada 15 dias).</div>
+    <div id="pErr" class="err"></div><button class="btn pri" style="margin-top:16px" onclick="salvarPeso()">Salvar peso</button>`, true);
+}
+function salvarPeso(){
+  const c = S.ciclos.find(x => x.id === P.ciclo);
+  if (!(num(F.peso) > 0)) return $('pErr').textContent = 'Informe o peso médio.';
+  if (!F.data || F.data < c.inicio) return $('pErr').textContent = 'Data inválida.';
+  put('ciclos', {...c, pesagens:[...(c.pesagens||[]), {data:F.data, peso:num(F.peso)}]});
+  toast('Peso atualizado'); go('home');
+}
+
+/* ===== encerrar lote (admin) ===== */
+function vEncerrar(){
+  const c = S.ciclos.find(x => x.id === P.ciclo); if (!c) return go('home');
+  if (!F.init) F = {init:1, data:hoje(), gmd:''};
+  const t = totLote(c);
+  shell('Encerrar trato', `<div class="card"><b>Lote ${esc(loteNome(c))}</b>
+    <div class="muted">Início ${br(c.inicio)} · ${c.cab} cab no início · ${cabEm(c,hoje())} hoje · GMD esperado ${nf(c.gmd,3)}</div>
+    <div class="muted">${t.dias} dias tratados · ${nf(t.kg,0)} kg · ${t.cabDias ? nf(t.kg/t.cabDias,2) : '-'} kg/cab/dia · ${money(t.custo)}</div></div>
+    <label>Data de encerramento</label><input type="date" value="${F.data}" onchange="F.data=this.value">
+    <label>GMD real (kg/dia)</label><input inputmode="decimal" value="${esc(F.gmd)}" oninput="F.gmd=this.value">
+    <div id="eErr" class="err"></div><button class="btn danger" style="margin-top:16px" onclick="salvarEnc()">Encerrar trato</button>`, true);
+}
+function salvarEnc(){
+  const c = S.ciclos.find(x => x.id === P.ciclo);
+  if (!(num(F.gmd) > 0)) return $('eErr').textContent = 'Informe o GMD real.';
+  if (!F.data || F.data < c.inicio) return $('eErr').textContent = 'Data inválida.';
+  if (!confirma('enc'+c.id, 'Encerrar o lote ' + loteNome(c) + '?')) return;
+  const o = {...c, status:'encerrado', fim:F.data, gmdReal:num(F.gmd)}; delete o.fimAuto;
+  put('ciclos', o); toast('Trato encerrado'); go('home');
+}
+
+/* ===== cadastros (admin) ===== */
+function vCad(){
+  const ps = S.pastos.slice().sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR',{numeric:true}));
+  const us = S.usuarios.slice().sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR'));
+  let h = `<div class="sync" id="sync">${esc(syncText())}</div><h3>Pastos</h3>`;
+  ps.forEach(p => h += `<div class="line"><b style="flex:1">Pasto ${esc(p.nome)}</b>
+    <select style="width:110px" onchange="updPasto('${p.id}','tipo',this.value)"><option value="engorda" ${p.tipo==='engorda'?'selected':''}>Engorda</option><option value="recria" ${p.tipo==='recria'?'selected':''}>Recria</option></select>
+    <select style="width:96px" onchange="updPasto('${p.id}','ativo',this.value==='1')"><option value="1" ${p.ativo!==false?'selected':''}>Ativo</option><option value="0" ${p.ativo===false?'selected':''}>Inativo</option></select></div>`);
+  h += `<div class="line"><input id="nPasto" placeholder="Nome/nº do pasto"><select id="nTipo" style="width:110px"><option value="engorda">Engorda</option><option value="recria">Recria</option></select><button class="btn sm" style="margin:0" onclick="addPasto()">Adicionar</button></div>`;
+  h += `<h3>Rações (custo do saco de 30 kg)</h3>`;
+  S.racoes.forEach(r => h += `<div class="line"><span style="flex:1"><b>${esc(r.sigla)}</b><br><span class="muted">${esc(r.nome)} · ${r.tipo==='engorda'?'Engorda':'Recria'}</span></span>
+    <span style="text-align:right"><input style="width:110px" inputmode="decimal" placeholder="R$/saco" value="${nf(r.preco*SACO,2)}" onchange="updRacao('${r.id}',this.value)"><br><span class="muted">= ${money(r.preco)}/kg</span></span></div>`);
+  h += `<div class="muted">O preço vale para os próximos lançamentos.</div><h3>Usuários</h3>`;
+  us.forEach(u => h += `<div class="line"><span style="flex:1">${esc(u.nome)}${u.admin?' (admin)':''}</span>
+    <input style="width:100px" type="password" inputmode="numeric" placeholder="Novo PIN" onchange="updPin('${u.id}',this.value)">
+    ${u.admin ? '' : `<button class="btn sm danger" style="margin:0" onclick="delUser('${u.id}')">Excluir</button>`}</div>`);
+  h += `<div class="line"><input id="nUser" placeholder="Nome do funcionário"><input id="nPin" style="width:100px" inputmode="numeric" placeholder="PIN"><button class="btn sm" style="margin:0" onclick="addUser()">Adicionar</button></div>`;
+  shell('Cadastros', h, true);
+}
+function updPasto(id,k,v){ const p = S.pastos.find(x => x.id === id); put('pastos', {...p, [k]:v}); toast('Pasto atualizado'); }
+function addPasto(){ const n = $('nPasto').value.trim(); if (!n) return; if (S.pastos.some(p => p.nome.toLowerCase() === n.toLowerCase())) return toast('Pasto já existe');
+  put('pastos', {id:'p'+uid(), nome:n, tipo:$('nTipo').value, ativo:true}); vCad(); }
+function updRacao(id,v){ const r = racao(id); put('racoes', {...r, precoSaco:num(v), preco:num(v)/SACO}); toast('Custo do saco salvo'); vCad(); }
+function updPin(id,v){ v = String(v).trim(); if (v.length < 4) return toast('PIN precisa ter 4+ dígitos'); const u = S.usuarios.find(x => x.id === id); put('usuarios', {...u, pin:v}); toast('PIN alterado'); vCad(); }
+function addUser(){ const n = $('nUser').value.trim(), p = $('nPin').value.trim(); if (!n || p.length < 4) return toast('Informe nome e PIN (4+ dígitos)');
+  put('usuarios', {id:'u'+uid(), nome:n, admin:false, pin:p}); vCad(); }
+function delUser(id){ const u = S.usuarios.find(x => x.id === id); if (confirm('Excluir o usuário ' + u.nome + '?')){ del('usuarios', id); vCad(); } }
+
+/* ===== resumo (admin) ===== */
+function caminho(c){ let s = pasto(c.pastoId); (c.movs||[]).filter(m => m.tipo === 'transf').sort(ordM).forEach(m => s += ' → ' + pasto(m.destino) + ' (' + br(m.data).slice(0,5) + ')'); return s; }
+function vResumo(){
+  if (!P.mes) P.mes = hoje().slice(0,7);
+  const ls = S.lancs.filter(l => l.data.slice(0,7) === P.mes);
+  const cabL = l => l.cab || lotesNoPasto(l.pastoId, l.data).reduce((s,c) => s + cabEm(c, l.data), 0);
+  const rows = {};
+  ls.forEach(l => {
+    const r = rows[l.pastoId] = rows[l.pastoId] || {dias:0, sem:0, sacos:0, kg:0, custo:0, cabDias:0};
+    if (l.tratou){ r.dias++; r.sacos += l.sacos; r.kg += l.kg; r.custo += custoL(l); r.cabDias += cabL(l); } else r.sem++;
+  });
+  const ids = Object.keys(rows).sort(nPasto);
+  const T = {dias:0, sem:0, sacos:0, kg:0, custo:0, cabDias:0};
+  let h = `<label>Mês</label><input type="month" value="${P.mes}" onchange="P.mes=this.value;vResumo()">
+    <h3>Por pasto</h3><div class="tbl"><table><tr><th>Pasto</th><th>Dias</th><th>Sem trato</th><th>Sacos</th><th>Kg</th><th>Kg/cab/dia</th><th>Custo</th></tr>`;
+  ids.forEach(id => { const r = rows[id]; Object.keys(T).forEach(k => T[k] += r[k]);
+    h += `<tr><td>${esc(pasto(id))}</td><td>${r.dias}</td><td>${r.sem}</td><td>${nf(r.sacos)}</td><td>${nf(r.kg,0)}</td><td>${r.cabDias ? nf(r.kg/r.cabDias,2) : '-'}</td><td>${money(r.custo)}</td></tr>`; });
+  h += `<tr class="tot"><td>Total</td><td>${T.dias}</td><td>${T.sem}</td><td>${nf(T.sacos)}</td><td>${nf(T.kg,0)}</td><td>${T.cabDias ? nf(T.kg/T.cabDias,2) : ''}</td><td>${money(T.custo)}</td></tr></table></div>`;
+  if (!ids.length) h += `<div class="muted">Sem lançamentos neste mês.</div>`;
+  const sem = ls.filter(l => !l.tratou).sort((a,b) => a.data < b.data ? -1 : 1);
+  if (sem.length){ h += `<h3>Dias sem trato</h3>`; sem.forEach(l => h += `<div class="card"><div class="row"><b>Pasto ${esc(pasto(l.pastoId))} · ${br(l.data)}</b><span class="nok">${esc(l.motivo)}</span></div>${l.obs ? `<div class="muted">${esc(l.obs)}</div>` : ''}<div class="muted">por ${esc(l.usuario)}</div></div>`); }
+  h += `<h3>Por pasto · acumulado (desde o início)</h3><div class="tbl"><table><tr><th>Pasto</th><th>Início</th><th>Dias total</th><th>Tratou</th><th>Sem trato</th><th>Sacos</th><th>Kg</th><th>Cab hoje</th></tr>`;
+  const h0 = hoje(), ac = {};
+  S.ciclos.forEach(c => { let d = c.inicio; const fim = c.fim && c.fim < h0 ? c.fim : h0;
+    for (; d <= fim; d = addD(d,1)){ if (cabEm(c,d) <= 0) break; const pid = pastoEm(c,d), r = ac[pid] = ac[pid] || {ini:d, dias:new Set()}; if (d < r.ini) r.ini = d; r.dias.add(d); } });
+  const A = {dias:0, trat:0, sem:0, sacos:0, kg:0, cab:0};
+  Object.keys(ac).sort(nPasto).forEach(pid => { const r = ac[pid]; let trat = 0, sacos = 0, kg = 0;
+    r.dias.forEach(d => { const l = lanc(pid, d); if (l && l.tratou){ trat++; sacos += l.sacos; kg += l.kg; } });
+    const dias = r.dias.size, sem = dias - trat, cab = sugPasto(pid, h0).cab;
+    A.dias += dias; A.trat += trat; A.sem += sem; A.sacos += sacos; A.kg += kg; A.cab += cab;
+    h += `<tr><td>${esc(pasto(pid))}</td><td>${br(r.ini).slice(0,5)}</td><td>${dias}</td><td>${trat}</td><td>${sem}</td><td>${nf(sacos)}</td><td>${nf(kg,0)}</td><td>${cab}</td></tr>`; });
+  h += `<tr class="tot"><td>Total</td><td></td><td>${A.dias}</td><td>${A.trat}</td><td>${A.sem}</td><td>${nf(A.sacos)}</td><td>${nf(A.kg,0)}</td><td>${A.cab}</td></tr></table></div>
+    <div class="muted">Sem trato = dias com gado no pasto sem trato lançado (não tratou + falta lançar), até hoje.</div>`;
+  h += `<h3>Por lote (trato todo)</h3><div class="tbl"><table><tr><th>Lote</th><th>Caminho</th><th>Cab ini.</th><th>Hoje</th><th>Vend.</th><th>Mort.</th><th>Dias</th><th>Kg/cab/dia</th><th>Custo</th><th>Custo/cab</th><th>GMD esp.</th><th>GMD real</th></tr>`;
+  S.ciclos.slice().sort((a,b) => a.inicio < b.inicio ? 1 : -1).forEach(c => { const t = totLote(c), mv = c.movs||[];
+    const vd = mv.filter(m => m.tipo === 'venda').reduce((s,m) => s + m.cab, 0), mt = mv.filter(m => m.tipo === 'morte').reduce((s,m) => s + m.cab, 0);
+    h += `<tr><td>${esc(loteNome(c))}${c.status==='ativo'?' •':''}</td><td>${esc(caminho(c))}</td><td>${c.cab}</td><td>${cabEm(c, c.fim && c.fim < hoje() ? c.fim : hoje())}</td><td>${vd}</td><td>${mt}</td><td>${t.dias}</td><td>${t.cabDias ? nf(t.kg/t.cabDias,2) : '-'}</td><td>${money(t.custo)}</td><td>${money(t.custo/(c.cab||1))}</td><td>${nf(c.gmd,3)}</td><td>${c.gmdReal ? nf(c.gmdReal,3) : '-'}</td></tr>`; });
+  h += `</table></div><div class="muted">• = lote ativo · Kg/cab/dia = ração ÷ cabeças-dia · o trato de cada pasto é dividido entre os lotes por cabeça</div>
+    <h3>Lançamentos do mês · local</h3><div class="tbl"><table><tr><th>Data</th><th>Pasto</th><th>Sacos</th><th>Por</th><th>Local</th></tr>${ls.slice().sort((a,b) => a.data < b.data ? 1 : a.data > b.data ? -1 : nPasto(a.pastoId,b.pastoId)).map(l => `<tr><td>${br(l.data).slice(0,5)}</td><td>${esc(pasto(l.pastoId))}</td><td>${l.tratou ? nf(l.sacos) : 'Não tratou'}</td><td>${esc(l.usuario)}</td><td>${mapa(l)}</td></tr>`).join('')}</table></div>
+    <button class="btn" style="margin-top:16px" onclick="exportar()">Exportar planilha do mês (CSV)</button>`;
+  shell('Resumo', h, true);
+}
+function exportar(){
+  const ls = S.lancs.filter(l => l.data.slice(0,7) === P.mes).sort((a,b) => a.data < b.data ? -1 : 1);
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const lines = [['Data','Pasto','Tipo','Cabeças','Tratou','Sacos','Kg','Sugerido (sacos)','R$/kg','Custo','Motivo','Observação','Usuário','Latitude','Longitude','Precisão (m)'].join(';')];
+  ls.forEach(l => lines.push([br(l.data), q(pasto(l.pastoId)), tipoP(l.pastoId), l.cab||'', l.tratou ? 'Sim' : 'Não', nf(l.sacos), nf(l.kg,0), nf(l.sugerido), nf(precoL(l),2), nf(custoL(l),2), q(l.motivo), q(l.obs), q(l.usuario), l.lat||'', l.lng||'', l.prec||''].join(';')));
+  const blob = new Blob(['\ufeff' + lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Trato_JR_' + P.mes + '.csv'; a.click();
+}
+
+/* ===== inicialização ===== */
+function loadScript(src){ return new Promise((ok,er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
+async function start(){
+  if (FIREBASE_CONFIG){
+    try{
+      const b = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      await loadScript(b + 'firebase-app-compat.js');
+      await loadScript(b + 'firebase-auth-compat.js');
+      await loadScript(b + 'firebase-firestore-compat.js');
+      firebase.initializeApp(FIREBASE_CONFIG);
+      fs = firebase.firestore();
+      try{ await fs.enablePersistence({synchronizeTabs:true}); }catch(e){}
+      let ouvindo = false; const ouvir = () => { if (!ouvindo){ ouvindo = true; escutar(); } };
+      firebase.auth().onAuthStateChanged(u => {
+        if (u) ouvir();
+        else if (navigator.onLine) firebase.auth().signInAnonymously().catch(ouvir);
+        else ouvir();
+      });
+      const escutar = () => COLS.forEach(c => fs.collection('trato_'+c).onSnapshot({includeMetadataChanges:true}, snap => {
+        aoChegar(c, snap);
+        pc[c] = snap.docs.filter(d => d.metadata.hasPendingWrites).length;
+        if (!snap.metadata.fromCache) seedCol(c);
+        restoreSession(); softRender();
+      }, e => console.warn(c, e)));
+    }catch(e){
+      $('app').innerHTML = '<main><p>Não foi possível abrir o app. Abra uma vez com internet para instalar.</p></main>';
+      return;
+    }
+  } else loadLocal();
+  restoreSession(); render();
+}
+window.addEventListener('online', softRender);
+window.addEventListener('offline', softRender);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+</script>
+</body>
+</html>
