@@ -335,7 +335,7 @@ function vHome(){
       <div class="muted" style="margin-top:4px">${eng ? 'Recálculo em ' + s.prox + ' dia(s)' : 'Conforme necessidade · quantidade sugerida'}</div>
       ${adm ? s.ls.map(x => `<div onclick="event.stopPropagation()" style="border-top:1px solid var(--bd);margin-top:8px;padding-top:6px">
         <div class="muted"><b>Lote ${esc(loteNome(x.c))}</b> · ${x.cab} ${esc(x.c.categoria)} · ${nf(x.peso,0)} kg est. · GMD esp. ${nf(x.c.gmd,3)}</div>
-        <button class="btn sm" onclick="go('mov',{ciclo:'${x.c.id}'})">Movimentar</button><button class="btn sm" onclick="go('peso',{ciclo:'${x.c.id}'})">Atualizar peso</button><button class="btn sm" onclick="go('encerrar',{ciclo:'${x.c.id}'})">Encerrar</button></div>`).join('') : ''}
+        <button class="btn sm" onclick="go('mov',{ciclo:'${x.c.id}'})">Movimentar</button><button class="btn sm" onclick="go('peso',{ciclo:'${x.c.id}'})">Peso / GMD</button><button class="btn sm" onclick="go('encerrar',{ciclo:'${x.c.id}'})">Encerrar</button></div>`).join('') : ''}
     </div>`;
   });
   h += `<button class="btn pri" style="margin-top:12px" onclick="go('lancar')">+ Lançar trato</button>`;
@@ -536,20 +536,22 @@ function delMov(id){
 /* ===== atualizar peso (admin) ===== */
 function vPeso(){
   const c = S.ciclos.find(x => x.id === P.ciclo); if (!c) return go('home');
-  if (!F.init) F = {init:1, data:hoje(), peso:''};
+  if (!F.init) F = {init:1, data:hoje(), peso:'', gmd:nf(c.gmd,3)};
   const s = sugLote(c, hoje());
-  shell('Atualizar peso', `<div class="card"><b>Lote ${esc(loteNome(c))}</b><div class="muted">${s.cab} cab · peso estimado hoje ${nf(s.peso,0)} kg</div></div>
+  shell('Atualizar peso / GMD', `<div class="card"><b>Lote ${esc(loteNome(c))}</b><div class="muted">${s.cab} cab · peso estimado hoje ${nf(s.peso,0)} kg · GMD esperado ${nf(c.gmd,3)}</div></div>
     <label>Data da pesagem</label><input type="date" value="${F.data}" max="${hoje()}" onchange="F.data=this.value">
-    <label>Peso médio (kg)</label><input inputmode="decimal" value="${esc(F.peso)}" oninput="F.peso=this.value">
-    <div class="muted" style="margin-top:6px">O trato passa a ser calculado a partir deste peso (recálculo a cada 15 dias).</div>
-    <div id="pErr" class="err"></div><button class="btn pri" style="margin-top:16px" onclick="salvarPeso()">Salvar peso</button>`, true);
+    <label>Peso médio (kg) · deixe vazio para mudar só o GMD</label><input inputmode="decimal" value="${esc(F.peso)}" oninput="F.peso=this.value">
+    <label>GMD esperado (kg/dia)</label><input inputmode="decimal" value="${esc(F.gmd)}" oninput="F.gmd=this.value">
+    <div class="muted" style="margin-top:6px">O trato passa a ser calculado com este peso e este GMD (recálculo a cada 15 dias).</div>
+    <div id="pErr" class="err"></div><button class="btn pri" style="margin-top:16px" onclick="salvarPeso()">Salvar</button>`, true);
 }
 function salvarPeso(){
-  const c = S.ciclos.find(x => x.id === P.ciclo);
-  if (!(num(F.peso) > 0)) return $('pErr').textContent = 'Informe o peso médio.';
-  if (!F.data || F.data < c.inicio) return $('pErr').textContent = 'Data inválida.';
-  put('ciclos', {...c, pesagens:[...(c.pesagens||[]), {data:F.data, peso:num(F.peso)}]});
-  toast('Peso atualizado'); go('home');
+  const c = S.ciclos.find(x => x.id === P.ciclo), pe = num(F.peso), g = num(F.gmd);
+  if (!(g > 0)) return $('pErr').textContent = 'Informe o GMD esperado.';
+  if (!(pe > 0) && Math.abs(g - c.gmd) < 0.0005) return $('pErr').textContent = 'Informe o peso médio ou mude o GMD.';
+  const o = {...c, gmd:g};
+  if (pe > 0){ if (!F.data || F.data < c.inicio) return $('pErr').textContent = 'Data inválida (antes do início do lote).'; o.pesagens = [...(c.pesagens||[]), {data:F.data, peso:pe}]; }
+  put('ciclos', o); toast(pe > 0 ? 'Peso e GMD atualizados' : 'GMD atualizado'); go('home');
 }
 
 /* ===== encerrar lote (admin) ===== */
