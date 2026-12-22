@@ -290,8 +290,8 @@ function shell(title, body, back){
 function render(){
   buildLM();
   if (!me) return vLogin();
-  if (!me.admin && !['home','lancar'].includes(V)) V = 'home';
-  ({home:vHome, lancar:vLancar, iniciar:vIniciar, peso:vPeso, encerrar:vEncerrar, mov:vMov, cadastros:vCad, resumo:vResumo}[V] || vHome)();
+  if (!me.admin && !['home','hoje','lancar'].includes(V)) V = 'home';
+  ({home:vHome, hoje:vHoje, lancar:vLancar, iniciar:vIniciar, peso:vPeso, encerrar:vEncerrar, mov:vMov, cadastros:vCad, resumo:vResumo}[V] || vHome)();
 }
 function softRender(){
   if (!me){ if (!$('lgUser') || !$('lgUser').options.length) render(); return; }
@@ -335,7 +335,14 @@ function vHome(){
     });
     h += `</details>`;
   }
-  h += `<h3>Trato de hoje · ${br(h0).slice(0,5)}</h3>`;
+  h += `<button class="btn pri" style="margin-top:12px" onclick="go('lancar')">+ Lançar trato</button>`;
+  h += `<button class="btn" onclick="go('hoje')">Trato de hoje · ${br(h0).slice(0,5)}</button>`;
+  if (adm) h += `<div class="grid3"><button class="btn" onclick="go('iniciar')">Iniciar trato</button><button class="btn" onclick="go('resumo')">Resumo</button><button class="btn" onclick="go('cadastros')">Cadastros</button></div>`;
+  shell('Trato JR', h);
+}
+function vHoje(){
+  const adm = me.admin, h0 = hoje(), pids = pastosEm(h0);
+  let h = `<div class="sync" id="sync">${esc(syncText())}</div>`;
   if (!pids.length) h += `<div class="muted">Nenhum trato iniciado.${adm ? ' Toque em "Iniciar trato".' : ''}</div>`;
   pids.forEach(pid => {
     const l = lanc(pid, h0), s = sugPasto(pid, h0), eng = tipoP(pid) === 'engorda', r = racao(s.ls[0].c.racaoId);
@@ -351,9 +358,7 @@ function vHome(){
         <button class="btn sm" onclick="go('mov',{ciclo:'${x.c.id}'})">Movimentar</button><button class="btn sm" onclick="go('peso',{ciclo:'${x.c.id}'})">Peso / GMD</button><button class="btn sm" onclick="go('encerrar',{ciclo:'${x.c.id}'})">Encerrar</button>${bEx('exLote',x.c.id)}</div>`).join('') : ''}
     </div>`;
   });
-  h += `<button class="btn pri" style="margin-top:12px" onclick="go('lancar')">+ Lançar trato</button>`;
-  if (adm) h += `<div class="grid3"><button class="btn" onclick="go('iniciar')">Iniciar trato</button><button class="btn" onclick="go('resumo')">Resumo</button><button class="btn" onclick="go('cadastros')">Cadastros</button></div>`;
-  shell('Trato JR', h);
+  shell('Trato de hoje · ' + br(h0).slice(0,5), h, true);
 }
 
 /* ===== lançar trato (por pasto) ===== */
