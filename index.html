@@ -72,6 +72,19 @@ tr.tot td{font-weight:700}
 .line{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .line input,.line select{height:38px;font-size:14px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#173404;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:9}
+.secao{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;padding:6px 10px;border-radius:8px;font-size:14px;font-weight:600}
+.secao.e{background:var(--claro);color:var(--verde)}.secao.r{background:var(--amb);color:var(--amb2)}
+.secao small{font-weight:400;font-size:12px}
+.pcal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pcal button{height:64px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1.15;cursor:pointer}
+.pcal b{font-size:17px}.pcal small{font-size:10px;color:var(--sec)}.pcal i{font-style:normal;font-size:11px;font-weight:600}
+.pcal button.ok{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.pcal button.no{background:var(--redbg);color:var(--red);border-color:#F09595}
+.pcal button.pend{border-color:#F09595}.pcal button.pend i{color:var(--sec)}
+.pcal button.sel{outline:3px solid var(--verde);outline-offset:1px}
+.leg{display:flex;gap:10px;font-size:11px;color:var(--sec);margin-top:10px;flex-wrap:wrap}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #F09595}
+.leg .a:before{background:#EAF3DE;border-color:#97C459}.leg .b:before{background:var(--redbg)}
 </style>
 </head>
 <body>
@@ -348,7 +361,14 @@ function vLancar(){
   if (!F.init){ F = {init:1, pasto:P.pasto || null, data:(me.admin && P.data) || hoje()}; if (F.pasto) loadF(); }
   const pids = pastosEm(F.data);
   if (F.pasto && !pids.includes(F.pasto)) F.pasto = null;
-  const grade = `<label>Pasto</label>${pids.length ? `<div class="pgrid">${pids.map(pid => `<button class="${pid===F.pasto?'on':''}" onclick="F.pasto='${pid}';F.mes=F.data.slice(0,7);loadF();vLancar()"><b>${esc(pasto(pid))}</b><small>${tipoP(pid)==='engorda'?'Engorda':'Recria'}</small></button>`).join('')}</div>` : `<div class="muted">Nenhum pasto com trato nesta data.</div>`}`;
+  const tile = pid => { const sg = sugPasto(pid, F.data), l = lanc(pid, F.data);
+    const cl = (l ? (l.tratou ? 'ok' : 'no') : 'pend') + (pid === F.pasto ? ' sel' : '');
+    const lab = l ? (l.tratou ? '✓ ' + nf(l.sacos) : '✗ não') : nf(sg.sacos) + ' sc';
+    return `<button class="${cl}" onclick="F.pasto='${pid}';F.mes=F.data.slice(0,7);loadF();vLancar()"><b>${esc(pasto(pid))}</b><small>${sg.cab} cab</small><i>${lab}</i></button>`; };
+  const secao = (t, nome, cls) => { const ps = pids.filter(pid => tipoP(pid) === t); if (!ps.length) return '';
+    const fe = ps.filter(pid => lanc(pid, F.data)).length;
+    return `<div class="secao ${cls}"><span>${nome}</span><small>${ps.length} pasto${ps.length>1?'s':''} · ${fe} de ${ps.length} lançado${fe===1?'':'s'}</small></div><div class="pcal">${ps.map(tile).join('')}</div>`; };
+  const grade = pids.length ? secao('engorda','ENGORDA','e') + secao('recria','RECRIA','r') + `<div class="leg"><span class="a">Tratado</span><span class="b">Não tratou</span><span>Falta lançar</span></div>` : `<div class="muted">Nenhum pasto com trato nesta data.</div>`;
   const dataH = `<div class="sug" style="margin:0 0 4px;text-align:center">Lançamento de <b>${br(F.data)}</b>${F.data !== hoje() ? ' (dia anterior)' : ''}</div>`;
   if (!F.pasto) return shell('Lançar trato', `<div class="sync" id="sync">${esc(syncText())}</div>` + dataH + grade, true);
   if (!F.mes) F.mes = F.data.slice(0,7);
