@@ -374,14 +374,15 @@ function vLancar(){
     const fe = ps.filter(pid => lanc(pid, F.data)).length;
     return `<div class="secao ${cls}"><span>${nome}</span><small>${ps.length} pasto${ps.length>1?'s':''} · ${fe} de ${ps.length} lançado${fe===1?'':'s'}</small></div><div class="pcal">${ps.map(tile).join('')}</div>`; };
   const grade = pids.length ? secao('engorda','ENGORDA','e') + secao('recria','RECRIA','r') + `<div class="leg"><span class="a">Tratado</span><span class="b">Não tratou</span><span>Falta lançar</span></div>` : `<div class="muted">Nenhum pasto com trato nesta data.</div>`;
-  const dataH = `<div class="sug" style="margin:0 0 4px;text-align:center">Lançamento de <b>${br(F.data)}</b>${F.data !== hoje() ? ' (dia anterior)' : ''}</div>`;
+  const agora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const dataH = `<div class="sug" style="margin:0 0 4px;text-align:center">Lançamento de <b>${br(F.data)}</b>${F.data !== hoje() ? ' (dia anterior)' : ' · <b>' + agora + '</b>'}</div>`;
   if (!F.pasto) return shell('Lançar trato', `<div class="sync" id="sync">${esc(syncText())}</div>` + dataH + grade, true);
   if (!F.mes) F.mes = F.data.slice(0,7);
   const s = sugPasto(F.pasto, F.data);
   let h = `<div class="sync" id="sync">${esc(syncText())}</div>
     <div class="sug" style="margin:0 0 4px">${s.ls.map(x => `${s.ls.length > 1 ? esc(loteNome(x.c)) + ' (' + x.cab + ' cab): ' : ''}Peso inicial: <b>${nf(x.c.pesoInicial,0)} kg</b> · Peso estimado: <b>${nf(x.peso,0)} kg</b>`).join('<br>')}</div>
-    ${grade}${calendario()}
-    <div class="sug" style="margin-top:12px;text-align:center">Lançando: <b>${br(F.data)}</b></div>
+    ${grade}
+    <div class="sug" style="margin-top:12px;text-align:center">Lançando: <b>Pasto ${esc(pasto(F.pasto))} · ${br(F.data)}${F.data !== hoje() ? ' (dia anterior)' : ' · ' + agora}</b></div>
     <label>Tratou?</label><div class="toggle"><button class="${F.tratou?'on':''}" onclick="F.tratou=true;vLancar()">Sim</button><button class="${!F.tratou?'on no':''}" onclick="F.tratou=false;vLancar()">Não tratou</button></div>`;
   if (F.tratou){
     if (F.sacos === null) F.sacos = s.sacos;
