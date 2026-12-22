@@ -335,7 +335,7 @@ function vHome(){
       <div class="muted" style="margin-top:4px">${eng ? 'Recálculo em ' + s.prox + ' dia(s)' : 'Conforme necessidade · quantidade sugerida'}</div>
       ${adm ? s.ls.map(x => `<div onclick="event.stopPropagation()" style="border-top:1px solid var(--bd);margin-top:8px;padding-top:6px">
         <div class="muted"><b>Lote ${esc(loteNome(x.c))}</b> · ${x.cab} ${esc(x.c.categoria)} · ${nf(x.peso,0)} kg est. · GMD esp. ${nf(x.c.gmd,3)}</div>
-        <button class="btn sm" onclick="go('mov',{ciclo:'${x.c.id}'})">Movimentar</button><button class="btn sm" onclick="go('peso',{ciclo:'${x.c.id}'})">Peso / GMD</button><button class="btn sm" onclick="go('encerrar',{ciclo:'${x.c.id}'})">Encerrar</button></div>`).join('') : ''}
+        <button class="btn sm" onclick="go('mov',{ciclo:'${x.c.id}'})">Movimentar</button><button class="btn sm" onclick="go('peso',{ciclo:'${x.c.id}'})">Peso / GMD</button><button class="btn sm" onclick="go('encerrar',{ciclo:'${x.c.id}'})">Encerrar</button>${bEx('exLote',x.c.id)}</div>`).join('') : ''}
     </div>`;
   });
   h += `<button class="btn pri" style="margin-top:12px" onclick="go('lancar')">+ Lançar trato</button>`;
@@ -603,6 +603,16 @@ function addUser(){ const n = $('nUser').value.trim(), p = $('nPin').value.trim(
   put('usuarios', {id:'u'+uid(), nome:n, admin:false, pin:p}); vCad(); }
 function delUser(id){ const u = S.usuarios.find(x => x.id === id); if (confirm('Excluir o usuário ' + u.nome + '?')){ del('usuarios', id); vCad(); } }
 
+/* ===== excluir (só Dirceu) ===== */
+const souDono = () => !!me && me.id === 'dirceu';
+function exLote(id){ if (!souDono()) return; const c = S.ciclos.find(x => x.id === id); if (!c) return;
+  if (!confirm('Excluir o lote ' + loteNome(c) + '?\nIsso não pode ser desfeito.')) return;
+  del('ciclos', id); toast('Lote excluído'); render(); }
+function exLanc(id){ if (!souDono()) return; const l = S.lancs.find(x => x.id === id); if (!l) return;
+  if (!confirm('Excluir o lançamento do pasto ' + pasto(l.pastoId) + ' em ' + br(l.data) + '?\nIsso não pode ser desfeito.')) return;
+  del('lancs', id); buildLM(); toast('Lançamento excluído'); render(); }
+const bEx = (fn,id) => souDono() ? `<button class="btn sm danger" onclick="event.stopPropagation();${fn}('${id}')">Excluir</button>` : '';
+
 /* ===== resumo (admin) ===== */
 function caminho(c){ let s = pasto(c.pastoId); (c.movs||[]).filter(m => m.tipo === 'transf').sort(ordM).forEach(m => s += ' → ' + pasto(m.destino) + ' (' + br(m.data).slice(0,5) + ')'); return s; }
 function vResumo(){
@@ -636,12 +646,12 @@ function vResumo(){
     h += `<tr><td>${esc(pasto(pid))}</td><td>${br(r.ini).slice(0,5)}</td><td>${dias}</td><td>${trat}</td><td>${sem}</td><td>${nf(sacos)}</td><td>${nf(kg,0)}</td><td>${cab}</td></tr>`; });
   h += `<tr class="tot"><td>Total</td><td></td><td>${A.dias}</td><td>${A.trat}</td><td>${A.sem}</td><td>${nf(A.sacos)}</td><td>${nf(A.kg,0)}</td><td>${A.cab}</td></tr></table></div>
     <div class="muted">Sem trato = dias com gado no pasto sem trato lançado (não tratou + falta lançar), até hoje.</div>`;
-  h += `<h3>Por lote (trato todo)</h3><div class="tbl"><table><tr><th>Lote</th><th>Caminho</th><th>Cab ini.</th><th>Hoje</th><th>Vend.</th><th>Mort.</th><th>Dias</th><th>Kg/cab/dia</th><th>Custo</th><th>Custo/cab</th><th>GMD esp.</th><th>GMD real</th></tr>`;
+  h += `<h3>Por lote (trato todo)</h3><div class="tbl"><table><tr><th>Lote</th><th>Caminho</th><th>Cab ini.</th><th>Hoje</th><th>Vend.</th><th>Mort.</th><th>Dias</th><th>Kg/cab/dia</th><th>Custo</th><th>Custo/cab</th><th>GMD esp.</th><th>GMD real</th>${souDono()?'<th></th>':''}</tr>`;
   S.ciclos.slice().sort((a,b) => a.inicio < b.inicio ? 1 : -1).forEach(c => { const t = totLote(c), mv = c.movs||[];
     const vd = mv.filter(m => m.tipo === 'venda').reduce((s,m) => s + m.cab, 0), mt = mv.filter(m => m.tipo === 'morte').reduce((s,m) => s + m.cab, 0);
-    h += `<tr><td>${esc(loteNome(c))}${c.status==='ativo'?' •':''}</td><td>${esc(caminho(c))}</td><td>${c.cab}</td><td>${cabEm(c, c.fim && c.fim < hoje() ? c.fim : hoje())}</td><td>${vd}</td><td>${mt}</td><td>${t.dias}</td><td>${t.cabDias ? nf(t.kg/t.cabDias,2) : '-'}</td><td>${money(t.custo)}</td><td>${money(t.custo/(c.cab||1))}</td><td>${nf(c.gmd,3)}</td><td>${c.gmdReal ? nf(c.gmdReal,3) : '-'}</td></tr>`; });
+    h += `<tr><td>${esc(loteNome(c))}${c.status==='ativo'?' •':''}</td><td>${esc(caminho(c))}</td><td>${c.cab}</td><td>${cabEm(c, c.fim && c.fim < hoje() ? c.fim : hoje())}</td><td>${vd}</td><td>${mt}</td><td>${t.dias}</td><td>${t.cabDias ? nf(t.kg/t.cabDias,2) : '-'}</td><td>${money(t.custo)}</td><td>${money(t.custo/(c.cab||1))}</td><td>${nf(c.gmd,3)}</td><td>${c.gmdReal ? nf(c.gmdReal,3) : '-'}</td>${souDono()?'<td>'+bEx('exLote',c.id)+'</td>':''}</tr>`; });
   h += `</table></div><div class="muted">• = lote ativo · Kg/cab/dia = ração ÷ cabeças-dia · o trato de cada pasto é dividido entre os lotes por cabeça</div>
-    <h3>Lançamentos do mês · local</h3><div class="tbl"><table><tr><th>Data</th><th>Pasto</th><th>Sacos</th><th>Por</th><th>Local</th></tr>${ls.slice().sort((a,b) => a.data < b.data ? 1 : a.data > b.data ? -1 : nPasto(a.pastoId,b.pastoId)).map(l => `<tr><td>${br(l.data).slice(0,5)}</td><td>${esc(pasto(l.pastoId))}</td><td>${l.tratou ? nf(l.sacos) : 'Não tratou'}</td><td>${esc(l.usuario)}</td><td>${mapa(l)}</td></tr>`).join('')}</table></div>
+    <h3>Lançamentos do mês · local</h3><div class="tbl"><table><tr><th>Data</th><th>Pasto</th><th>Sacos</th><th>Por</th><th>Local</th>${souDono()?'<th></th>':''}</tr>${ls.slice().sort((a,b) => a.data < b.data ? 1 : a.data > b.data ? -1 : nPasto(a.pastoId,b.pastoId)).map(l => `<tr><td>${br(l.data).slice(0,5)}</td><td>${esc(pasto(l.pastoId))}</td><td>${l.tratou ? nf(l.sacos) : 'Não tratou'}</td><td>${esc(l.usuario)}</td><td>${mapa(l)}</td>${souDono()?'<td>'+bEx('exLanc',l.id)+'</td>':''}</tr>`).join('')}</table></div>
     <button class="btn" style="margin-top:16px" onclick="exportar()">Exportar planilha do mês (CSV)</button>`;
   shell('Resumo', h, true);
 }
